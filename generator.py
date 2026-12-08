@@ -1,14 +1,25 @@
 import os
 import json
+import time
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
 load_dotenv()
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-import time
+
+def get_api_key():
+    key = os.environ.get("GEMINI_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        raise RuntimeError("GEMINI_API_KEY not found. Add it to .env or Streamlit Secrets.")
+
+
+client = genai.Client(api_key=get_api_key())
 
 MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
